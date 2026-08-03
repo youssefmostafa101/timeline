@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Escape Velocity | Operation Dubai</title>
+    <title>Timeline</title>
     <style>
         :root {
             --bg: #0f1115;
             --surface: #1a1d24;
             --text-main: #e2e8f0;
             --text-muted: #64748b;
-            --accent: #3b82f6;
+            --accent: #3b82f6; /* Blue for today */
+            --checkpoint: #10b981; /* Green for wins */
             --red-x: #ef4444;
-            --today: #f8fafc;
         }
 
         body {
@@ -34,20 +34,12 @@
         h1 {
             font-size: 2rem;
             font-weight: 700;
-            margin-bottom: 5px;
+            margin-bottom: 30px;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
 
-        .subtitle {
-            color: var(--text-muted);
-            margin-bottom: 40px;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        /* Progress Bar */
+        /* Master Progress Bar */
         .progress-wrapper {
             background: var(--surface);
             border-radius: 8px;
@@ -66,7 +58,7 @@
         .bar-container {
             width: 100%;
             height: 12px;
-            background: #2dd4bf20; /* subtle track */
+            background: #2dd4bf20;
             border-radius: 6px;
             overflow: hidden;
         }
@@ -76,13 +68,12 @@
             background: var(--accent);
             width: 0%;
             transition: width 1s ease-in-out;
-            box-shadow: 0 0 10px var(--accent);
         }
 
-        /* Milestones */
+        /* Checkpoint Cards */
         .milestones {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 15px;
             margin-bottom: 40px;
         }
@@ -92,13 +83,18 @@
             padding: 15px;
             border-radius: 6px;
             border-left: 4px solid var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .milestone-card.active { border-left-color: var(--accent); }
-        .milestone-card.done { border-left-color: var(--red-x); opacity: 0.7; }
+        .milestone-card.done { border-left-color: var(--checkpoint); opacity: 0.7; }
         
         .m-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
-        .m-title { font-weight: 600; font-size: 0.95rem; }
+        .m-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
+        .m-countdown { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+        .m-countdown.done { color: var(--checkpoint); }
 
         /* The Grid */
         .grid-header {
@@ -128,8 +124,9 @@
             transition: all 0.2s ease;
         }
 
+        /* Tooltip on hover */
         .day-box:hover::after {
-            content: attr(data-date);
+            content: attr(data-tooltip);
             position: absolute;
             bottom: 120%;
             left: 50%;
@@ -152,26 +149,26 @@
             background: var(--accent);
             color: white;
             box-shadow: 0 0 12px var(--accent);
-            animation: pulse 2s infinite;
         }
 
+        /* Green dots for future wins */
+        .day-checkpoint {
+            background: var(--checkpoint);
+            color: white;
+            box-shadow: 0 0 8px var(--checkpoint);
+        }
+
+        /* Hide the X for normal future days */
         .day-future {
             background: var(--surface);
-            color: transparent; /* hides the X */
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+            color: transparent; 
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>Operation Dubai</h1>
-        <div class="subtitle">Incubation & Launch Protocol</div>
+        <h1>Timeline</h1>
 
         <div class="progress-wrapper">
             <div class="stats">
@@ -183,56 +180,81 @@
             </div>
         </div>
 
-        <div class="milestones">
-            <div class="milestone-card active" id="m1">
-                <div class="m-date">Aug 2026 - May 2027</div>
-                <div class="m-title">The Stealth Incubator</div>
-            </div>
-            <div class="milestone-card" id="m2">
-                <div class="m-date">June 2027</div>
-                <div class="m-title">Thanaweya Exams</div>
-            </div>
-            <div class="milestone-card" id="m3">
-                <div class="m-date">August 2027</div>
-                <div class="m-title">MFA Stamp & Military Clearance</div>
-            </div>
-            <div class="milestone-card" id="m4">
-                <div class="m-date">Sep - Oct 2027</div>
-                <div class="m-title">Turkey Transit & UAE ID</div>
-            </div>
+        <div class="milestones" id="milestones-container">
+            <!-- Cards injected via JavaScript -->
         </div>
 
-        <div class="grid-header">Daily Execution Grid</div>
+        <div class="grid-header">Daily Tracker</div>
         <div class="days-grid" id="grid"></div>
     </div>
 
     <script>
-        // Configuration
-        const startDate = new Date(2026, 6, 23); // Month is 0-indexed (6 = July)
-        const endDate = new Date(2027, 9, 31);   // 9 = October
-        
+        // Start & End Dates
+        const startDate = new Date(2026, 6, 23); // July 23, 2026 (Month is 0-indexed)
+        const endDate = new Date(2027, 9, 31);   // October 31, 2027
+
+        // Define your exact checkpoint wins here
+        const checkpoints = [
+            { id: 'm1', title: 'Start of Exams', date: new Date(2027, 5, 15) }, // June 15, 2027
+            { id: 'm2', title: 'Finish Exams', date: new Date(2027, 6, 15) },   // July 15, 2027
+            { id: 'm3', title: 'Paperwork & MFA', date: new Date(2027, 7, 20) },// Aug 20, 2027
+            { id: 'm4', title: 'Arrive in Turkey', date: new Date(2027, 8, 5) },  // Sep 5, 2027
+            { id: 'm5', title: 'UAE Residency', date: new Date(2027, 9, 25) }   // Oct 25, 2027
+        ];
+
         function updateDashboard() {
-            // Get current local date at midnight for accurate day comparison
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             
             const totalDays = Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
             let daysPassed = Math.round((today - startDate) / (1000 * 60 * 60 * 24));
             
-            // Boundary limits
             if (daysPassed < 0) daysPassed = 0;
             if (daysPassed > totalDays) daysPassed = totalDays;
 
             const percent = ((daysPassed / totalDays) * 100).toFixed(1);
 
-            // Update Header Stats
+            // Update Master Progress Bar
             document.getElementById('days-count').innerText = `Day ${daysPassed} of ${totalDays}`;
             document.getElementById('percent-count').innerText = `${percent}%`;
             document.getElementById('progress-bar').style.width = `${percent}%`;
 
+            // Render Checkpoint Cards with countdowns
+            const milestonesContainer = document.getElementById('milestones-container');
+            milestonesContainer.innerHTML = '';
+
+            checkpoints.forEach((cp, index) => {
+                const cpDateStr = cp.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                let statusClass = '';
+                let countdownText = '';
+
+                if (today.getTime() > cp.date.getTime()) {
+                    statusClass = 'done';
+                    countdownText = 'Completed';
+                } else {
+                    // Highlight the next immediate goal as 'active' (blue)
+                    if (index === 0 || today.getTime() > checkpoints[index - 1].date.getTime()) {
+                        statusClass = 'active';
+                    }
+                    const daysLeft = Math.ceil((cp.date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                    countdownText = `${daysLeft} days left`;
+                }
+
+                const cardHtml = `
+                    <div class="milestone-card ${statusClass}">
+                        <div>
+                            <div class="m-date">${cpDateStr}</div>
+                            <div class="m-title">${cp.title}</div>
+                        </div>
+                        <div class="m-countdown ${statusClass}">${countdownText}</div>
+                    </div>
+                `;
+                milestonesContainer.innerHTML += cardHtml;
+            });
+
             // Generate Grid
             const grid = document.getElementById('grid');
-            grid.innerHTML = ''; // Clear existing
+            grid.innerHTML = ''; 
 
             for (let i = 0; i < totalDays; i++) {
                 const boxDate = new Date(startDate);
@@ -240,41 +262,38 @@
                 
                 const box = document.createElement('div');
                 box.className = 'day-box';
-                box.setAttribute('data-date', boxDate.toDateString());
+                
+                // Check if this specific day is a checkpoint
+                const isCheckpoint = checkpoints.find(cp => cp.date.getTime() === boxDate.getTime());
+                
+                let tooltipText = boxDate.toDateString();
+                if (isCheckpoint) {
+                    tooltipText = `${isCheckpoint.title} - ${tooltipText}`;
+                }
+                box.setAttribute('data-tooltip', tooltipText);
 
-                if (boxDate < today) {
+                if (boxDate.getTime() < today.getTime()) {
                     box.classList.add('day-past');
                     box.innerText = '✕';
                 } else if (boxDate.getTime() === today.getTime()) {
                     box.classList.add('day-today');
-                    box.innerText = '•';
+                    box.innerText = '•'; // Blue dot for today
+                } else if (isCheckpoint) {
+                    box.classList.add('day-checkpoint');
+                    box.innerText = '•'; // Green dot for future wins
                 } else {
                     box.classList.add('day-future');
-                    box.innerText = '✕';
+                    box.innerText = '✕'; // Invisible X for future days
                 }
                 
                 grid.appendChild(box);
             }
-
-            // Simple milestone visual updater based on current date
-            if(today > new Date(2027, 4, 31)) { // Past May 2027
-                document.getElementById('m1').className = 'milestone-card done';
-                document.getElementById('m2').className = 'milestone-card active';
-            }
-            if(today > new Date(2027, 6, 31)) { // Past July 2027
-                document.getElementById('m2').className = 'milestone-card done';
-                document.getElementById('m3').className = 'milestone-card active';
-            }
-            if(today > new Date(2027, 7, 31)) { // Past Aug 2027
-                document.getElementById('m3').className = 'milestone-card done';
-                document.getElementById('m4').className = 'milestone-card active';
-            }
         }
 
-        // Initialize
+        // Run on load
         updateDashboard();
 
-        // Check every hour just in case tab is left open through midnight
+        // Refresh automatically if tab is left open
         setInterval(updateDashboard, 1000 * 60 * 60);
     </script>
 </body>
