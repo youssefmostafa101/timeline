@@ -12,6 +12,7 @@
             --text-muted: #64748b;
             --accent: #3b82f6; /* Blue for today */
             --checkpoint: #10b981; /* Green for wins */
+            --quarter: #8b5cf6; /* Purple for quarter reviews */
             --red-x: #ef4444;
         }
 
@@ -27,7 +28,7 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1000px;
             width: 100%;
         }
 
@@ -73,14 +74,14 @@
         /* Checkpoint Cards */
         .milestones {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
             margin-bottom: 40px;
         }
 
         .milestone-card {
             background: var(--surface);
-            padding: 15px;
+            padding: 12px;
             border-radius: 6px;
             border-left: 4px solid var(--text-muted);
             display: flex;
@@ -89,12 +90,15 @@
         }
 
         .milestone-card.active { border-left-color: var(--accent); }
-        .milestone-card.done { border-left-color: var(--checkpoint); opacity: 0.7; }
+        .milestone-card.done { border-left-color: var(--checkpoint); opacity: 0.6; }
+        .milestone-card.quarter { border-left-color: var(--quarter); }
         
-        .m-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; }
-        .m-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
-        .m-countdown { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+        .m-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+        .m-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 10px; }
+        .m-countdown { font-size: 0.8rem; font-weight: 600; color: var(--text-main); }
+        .m-countdown.active { color: var(--accent); }
         .m-countdown.done { color: var(--checkpoint); }
+        .m-countdown.quarter { color: var(--quarter); }
 
         /* The Grid */
         .grid-header {
@@ -106,8 +110,8 @@
 
         .days-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
-            gap: 6px;
+            grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+            gap: 5px;
         }
 
         .day-box {
@@ -117,7 +121,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 12px;
             font-weight: bold;
             cursor: crosshair;
             position: relative;
@@ -135,7 +139,7 @@
             color: #fff;
             padding: 4px 8px;
             border-radius: 4px;
-            font-size: 10px;
+            font-size: 11px;
             white-space: nowrap;
             z-index: 10;
         }
@@ -148,17 +152,22 @@
         .day-today {
             background: var(--accent);
             color: white;
-            box-shadow: 0 0 12px var(--accent);
+            box-shadow: 0 0 10px var(--accent);
         }
 
-        /* Green dots for future wins */
+        /* Checkpoint Dots */
         .day-checkpoint {
             background: var(--checkpoint);
             color: white;
-            box-shadow: 0 0 8px var(--checkpoint);
+            box-shadow: 0 0 6px var(--checkpoint);
+        }
+        
+        .day-quarter {
+            background: var(--quarter);
+            color: white;
+            box-shadow: 0 0 6px var(--quarter);
         }
 
-        /* Hide the X for normal future days */
         .day-future {
             background: var(--surface);
             color: transparent; 
@@ -190,16 +199,23 @@
 
     <script>
         // Start & End Dates
-        const startDate = new Date(2026, 6, 23); // July 23, 2026 (Month is 0-indexed)
-        const endDate = new Date(2027, 9, 31);   // October 31, 2027
+        const startDate = new Date(2026, 6, 23); // July 23, 2026 
+        const endDate = new Date(2027, 11, 31);  // Dec 31, 2027 (Extended to capture Q4 2027)
 
-        // Define your exact checkpoint wins here
+        // All Milestones (0-indexed months: Jan=0, Feb=1, etc.)
         const checkpoints = [
-            { id: 'm1', title: 'Start of Exams', date: new Date(2027, 5, 15) }, // June 15, 2027
-            { id: 'm2', title: 'Finish Exams', date: new Date(2027, 6, 15) },   // July 25, 2027
-            { id: 'm3', title: 'Paperwork & MFA', date: new Date(2027, 7, 20) },// Aug 1, 2027
-            { id: 'm4', title: 'Arrive in Turkey', date: new Date(2027, 8, 5) },  // Sep 1, 2027
-            { id: 'm5', title: 'UAE Residency', date: new Date(2027, 9, 25) }   // Oct 5, 2027
+            { id: 'q3-26', title: 'End of Q3 2026', date: new Date(2026, 8, 30), type: 'quarter' },
+            { id: 'q4-26', title: 'End of Q4 2026', date: new Date(2026, 11, 31), type: 'quarter' },
+            { id: 'uni-cond', title: 'Conditional Uni Seat', date: new Date(2027, 1, 15), type: 'action' },
+            { id: 'q1-27', title: 'End of Q1 2027', date: new Date(2027, 2, 31), type: 'quarter' },
+            { id: 'exam-s', title: 'Start of Exams', date: new Date(2027, 5, 12), type: 'action' },
+            { id: 'q2-27', title: 'End of Q2 2027', date: new Date(2027, 5, 30), type: 'quarter' },
+            { id: 'exam-f', title: 'Finish Exams', date: new Date(2027, 6, 20), type: 'action' },
+            { id: 'paper', title: 'Paperwork & MFA', date: new Date(2027, 7, 3), type: 'action' },
+            { id: 'turkey', title: 'Arrive in Turkey', date: new Date(2027, 7, 20), type: 'action' },
+            { id: 'uae', title: 'UAE Residency', date: new Date(2027, 8, 25), type: 'action' },
+            { id: 'q3-27', title: 'End of Q3 2027', date: new Date(2027, 8, 30), type: 'quarter' },
+            { id: 'q4-27', title: 'End of Q4 2027', date: new Date(2027, 11, 31), type: 'quarter' }
         ];
 
         function updateDashboard() {
@@ -219,25 +235,31 @@
             document.getElementById('percent-count').innerText = `${percent}%`;
             document.getElementById('progress-bar').style.width = `${percent}%`;
 
-            // Render Checkpoint Cards with countdowns
+            // Render Checkpoint Cards
             const milestonesContainer = document.getElementById('milestones-container');
             milestonesContainer.innerHTML = '';
 
             checkpoints.forEach((cp, index) => {
-                const cpDateStr = cp.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                const cpDateStr = cp.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
                 let statusClass = '';
+                let textClass = '';
                 let countdownText = '';
 
                 if (today.getTime() > cp.date.getTime()) {
                     statusClass = 'done';
+                    textClass = 'done';
                     countdownText = 'Completed';
                 } else {
-                    // Highlight the next immediate goal as 'active' (blue)
-                    if (index === 0 || today.getTime() > checkpoints[index - 1].date.getTime()) {
-                        statusClass = 'active';
-                    }
                     const daysLeft = Math.ceil((cp.date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
                     countdownText = `${daysLeft} days left`;
+                    
+                    if (cp.type === 'quarter') {
+                        statusClass = 'quarter';
+                        textClass = 'quarter';
+                    } else if (index === 0 || today.getTime() > checkpoints[index - 1].date.getTime()) {
+                        statusClass = 'active';
+                        textClass = 'active';
+                    }
                 }
 
                 const cardHtml = `
@@ -246,7 +268,7 @@
                             <div class="m-date">${cpDateStr}</div>
                             <div class="m-title">${cp.title}</div>
                         </div>
-                        <div class="m-countdown ${statusClass}">${countdownText}</div>
+                        <div class="m-countdown ${textClass}">${countdownText}</div>
                     </div>
                 `;
                 milestonesContainer.innerHTML += cardHtml;
@@ -263,7 +285,6 @@
                 const box = document.createElement('div');
                 box.className = 'day-box';
                 
-                // Check if this specific day is a checkpoint
                 const isCheckpoint = checkpoints.find(cp => cp.date.getTime() === boxDate.getTime());
                 
                 let tooltipText = boxDate.toDateString();
@@ -277,23 +298,20 @@
                     box.innerText = '✕';
                 } else if (boxDate.getTime() === today.getTime()) {
                     box.classList.add('day-today');
-                    box.innerText = '•'; // Blue dot for today
+                    box.innerText = '•';
                 } else if (isCheckpoint) {
-                    box.classList.add('day-checkpoint');
-                    box.innerText = '•'; // Green dot for future wins
+                    box.classList.add(isCheckpoint.type === 'quarter' ? 'day-quarter' : 'day-checkpoint');
+                    box.innerText = '•'; 
                 } else {
                     box.classList.add('day-future');
-                    box.innerText = '✕'; // Invisible X for future days
+                    box.innerText = '✕'; 
                 }
                 
                 grid.appendChild(box);
             }
         }
 
-        // Run on load
         updateDashboard();
-
-        // Refresh automatically if tab is left open
         setInterval(updateDashboard, 1000 * 60 * 60);
     </script>
 </body>
