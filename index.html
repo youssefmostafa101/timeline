@@ -200,7 +200,7 @@
     <script>
         // Start & End Dates
         const startDate = new Date(2026, 6, 23); // July 23, 2026 
-        const endDate = new Date(2027, 7, 1);   // Aug 20, 2027
+        const endDate = new Date(2027, 7, 20);   // Aug 20, 2027 (Month 7 = August)
 
         // All Milestones (0-indexed months: Jan=0, Feb=1, etc.)
         const checkpoints = [
@@ -212,8 +212,8 @@
             { id: 'q2-27', title: 'End of Q2 2027', date: new Date(2027, 5, 30), type: 'quarter' },
             { id: 'exam-f', title: 'Finish Exams', date: new Date(2027, 6, 20), type: 'action' },
             { id: 'paper', title: 'Paperwork & MFA', date: new Date(2027, 7, 3), type: 'action' },
-            { id: 'turkey', title: 'Arrive in Turkey', date: new Date(2027, 7, 20), type: 'action' },
-            
+            { id: 'turkey', title: 'Arrive in Turkey', date: new Date(2027, 7, 20), type: 'action' }
+        ];
 
         function updateDashboard() {
             const now = new Date();
