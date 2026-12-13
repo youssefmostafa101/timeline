@@ -11,7 +11,7 @@
             --text-main: #e2e8f0;
             --text-muted: #64748b;
             --accent: #3b82f6; /* Blue for today */
-            --checkpoint: #10b981; /* Green for wins */
+            --checkpoint: #10b981; /* Green for wins/milestones */
             --quarter: #8b5cf6; /* Purple for quarter reviews */
             --red-x: #ef4444;
         }
@@ -90,7 +90,7 @@
         }
 
         .milestone-card.active { border-left-color: var(--accent); }
-        .milestone-card.done { border-left-color: var(--checkpoint); opacity: 0.6; }
+        .milestone-card.done { border-left-color: var(--checkpoint); opacity: 0.65; }
         .milestone-card.quarter { border-left-color: var(--quarter); }
         
         .m-date { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
@@ -155,7 +155,7 @@
             box-shadow: 0 0 10px var(--accent);
         }
 
-        /* Checkpoint Dots */
+        /* Checkpoint & Quarter Colors */
         .day-checkpoint {
             background: var(--checkpoint);
             color: white;
@@ -165,6 +165,19 @@
         .day-quarter {
             background: var(--quarter);
             color: white;
+            box-shadow: 0 0 6px var(--quarter);
+        }
+
+        /* Past milestones keep their purple/green color and show X */
+        .day-past.day-checkpoint {
+            background: var(--checkpoint);
+            color: #1a1014;
+            box-shadow: 0 0 6px var(--checkpoint);
+        }
+
+        .day-past.day-quarter {
+            background: var(--quarter);
+            color: #1a1014;
             box-shadow: 0 0 6px var(--quarter);
         }
 
@@ -200,20 +213,20 @@
     <script>
         // Start & End Dates (0-indexed months: Jan=0, Feb=1, ..., Jun=5, Jul=6)
         const startDate = new Date(2026, 6, 23); // July 23, 2026
-        const endDate = new Date(2027, 6, 21);   // July 21, 2027 (End of Thanawya Amma exams)
+        const endDate = new Date(2027, 6, 28);   // July 28, 2027 (Local move-out target)
 
-        // Milestones leading to finishing exams, returning tablet/school gear, and moving locally
+        // Strictly chronological milestones
         const checkpoints = [
             { id: 'q3-26', title: 'End of Q3 2026', date: new Date(2026, 8, 30), type: 'quarter' },
             { id: 'q4-26', title: 'End of Q4 2026', date: new Date(2026, 11, 31), type: 'quarter' },
             { id: 'q1-27', title: 'End of Q1 2027', date: new Date(2027, 2, 31), type: 'quarter' },
+            { id: 'fue-apply', title: 'FUE Application / Conditional Seat Window', date: new Date(2027, 4, 10), type: 'action' },
             { id: 'exam-start', title: 'Start Exams (Thanawya Amma)', date: new Date(2027, 5, 26), type: 'action' },
             { id: 'q2-27', title: 'End of Q2 2027', date: new Date(2027, 5, 30), type: 'quarter' },
-            { id: 'exam-finish-tablet', title: 'Finish Exams & Return Tablet (finish school stuff done)', date: new Date(2027, 6, 21), type: 'action' },
-            { id: 'local-move', title: 'Move Out', date: new Date(2027, 6, 28), type: 'action' }
-        ];
+            { id: 'exam-finish-tablet', title: 'Finish Exams & Return Tablet / Gear', date: new Date(2027, 6, 21), type: 'action' },
+            { id: 'local-move', title: 'Move Out (Local)', date: new Date(2027, 6, 28), type: 'action' }
+        ].sort((a, b) => a.date - b.date);
 
-        // Extend grid end date if a post-exam local move date is set past endDate
         const latestMilestoneDate = checkpoints.reduce(
             (max, cp) => (cp.date > max ? cp.date : max),
             endDate
@@ -287,6 +300,8 @@
                 box.className = 'day-box';
                 
                 const isCheckpoint = checkpoints.find(cp => cp.date.getTime() === boxDate.getTime());
+                const isPast = boxDate.getTime() < today.getTime();
+                const isToday = boxDate.getTime() === today.getTime();
                 
                 let tooltipText = boxDate.toDateString();
                 if (isCheckpoint) {
@@ -294,14 +309,17 @@
                 }
                 box.setAttribute('data-tooltip', tooltipText);
 
-                if (boxDate.getTime() < today.getTime()) {
+                if (isCheckpoint) {
+                    box.classList.add(isCheckpoint.type === 'quarter' ? 'day-quarter' : 'day-checkpoint');
+                }
+
+                if (isPast) {
                     box.classList.add('day-past');
                     box.innerText = '✕';
-                } else if (boxDate.getTime() === today.getTime()) {
+                } else if (isToday) {
                     box.classList.add('day-today');
                     box.innerText = '•';
                 } else if (isCheckpoint) {
-                    box.classList.add(isCheckpoint.type === 'quarter' ? 'day-quarter' : 'day-checkpoint');
                     box.innerText = '•'; 
                 } else {
                     box.classList.add('day-future');
