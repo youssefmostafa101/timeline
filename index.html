@@ -198,25 +198,32 @@
     </div>
 
     <script>
-        // Start & End Dates
-        const startDate = new Date(2026, 6, 23); // July 23, 2026 
-        const endDate = new Date(2027, 7, 20);   // Aug 20, 2027 (Month 7 = August)
+        // Start & End Dates (0-indexed months: Jan=0, Feb=1, ..., Jun=5, Jul=6)
+        const startDate = new Date(2026, 6, 23); // July 23, 2026
+        const endDate = new Date(2027, 6, 21);   // July 21, 2027 (End of Thanawya Amma exams)
 
-        // All Milestones (0-indexed months: Jan=0, Feb=1, etc.)
+        // Milestones leading to finishing exams, returning tablet/school gear, and moving locally
         const checkpoints = [
             { id: 'q3-26', title: 'End of Q3 2026', date: new Date(2026, 8, 30), type: 'quarter' },
             { id: 'q4-26', title: 'End of Q4 2026', date: new Date(2026, 11, 31), type: 'quarter' },
-            { id: 'uni-cond', title: 'Conditional Uni Seat', date: new Date(2027, 1, 15), type: 'action' },
             { id: 'q1-27', title: 'End of Q1 2027', date: new Date(2027, 2, 31), type: 'quarter' },
-            { id: 'exam-s', title: 'Start of Exams', date: new Date(2027, 5, 12), type: 'action' },
             { id: 'q2-27', title: 'End of Q2 2027', date: new Date(2027, 5, 30), type: 'quarter' },
-            { id: 'exam-f', title: 'Finish Exams', date: new Date(2027, 6, 20), type: 'action' },
+            { id: 'exam-start', title: 'Start Exams (Thanawya Amma)', date: new Date(2027, 5, 26), type: 'action' },
+            { id: 'exam-finish-tablet', title: 'Finish Exams & Return Tablet / School Gear', date: new Date(2027, 6, 21), type: 'action' },
+            { id: 'local-move', title: 'Move Out (Local)', date: new Date(2027, 6, 28), type: 'action' }
+        ];
+
+        // Extend grid end date if a post-exam local move date is set past endDate
+        const latestMilestoneDate = checkpoints.reduce(
+            (max, cp) => (cp.date > max ? cp.date : max),
+            endDate
+        );
 
         function updateDashboard() {
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             
-            const totalDays = Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            const totalDays = Math.round((latestMilestoneDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
             let daysPassed = Math.round((today - startDate) / (1000 * 60 * 60 * 24));
             
             if (daysPassed < 0) daysPassed = 0;
